@@ -1,6 +1,7 @@
 import json
 import mimetypes
 import platform
+import sys
 import threading
 import webbrowser
 from http import HTTPStatus
@@ -20,7 +21,7 @@ from organizer.settings import load_settings, reset_settings, save_settings
 from organizer.stats import compute_storage_stats
 from organizer.watcher import FolderWatcher
 
-STATIC_DIR = Path(__file__).resolve().parent / "static"
+STATIC_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)) / "web" / "static"
 
 
 class FilelyApp:
@@ -378,7 +379,15 @@ def create_server(
 ):
     app = FilelyApp(folder_override=folder_override)
     handler = make_handler(app)
-    server = ThreadingHTTPServer((host, port), handler)
+    try:
+        server = ThreadingHTTPServer((host, port), handler)
+    except OSError:
+        print(
+            f"\n[Filely] ERROR: Port {port} is already in use.\n"
+            f"  Another Filely window may already be open in your browser.\n"
+            f"  If not, try: python main.py --port 8766\n"
+        )
+        raise SystemExit(1)
     server.filely_app = app  # type: ignore[attr-defined]
     return server
 

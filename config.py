@@ -1,10 +1,26 @@
+import sys
 from pathlib import Path
 
 APP_NAME = "Filely"
 APP_VERSION = "2.0"
 
+# When running as a PyInstaller frozen .exe, __file__ resolves inside the
+# read-only extraction temp folder (sys._MEIPASS).  We must never write data
+# there.  Instead, store user data in AppData\Local\Filely so every user on
+# the machine gets their own writable directory.
+def _get_data_dir() -> Path:
+    if getattr(sys, "frozen", False):
+        # Frozen .exe — use the user's AppData\Local\Filely
+        appdata = Path.home() / "AppData" / "Local" / "Filely"
+    else:
+        # Normal Python run — keep data/ next to the source files
+        appdata = Path(__file__).resolve().parent / "data"
+    appdata.mkdir(parents=True, exist_ok=True)
+    return appdata
+
+
 BASE_DIR = Path(__file__).resolve().parent
-DATA_DIR = BASE_DIR / "data"
+DATA_DIR = _get_data_dir()
 SETTINGS_FILE = DATA_DIR / "settings.json"
 HISTORY_FILE = DATA_DIR / "history.json"
 TRASH_FOLDER_NAME = ".filely_trash"
