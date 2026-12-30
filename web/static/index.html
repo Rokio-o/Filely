@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Filely — Smart Downloads Organizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop Window Titlebar -->
+    <header class="titlebar">
+      <div class="titlebar-left">
+        <div class="window-dots" aria-hidden="true">
+          <span class="window-dot"></span>
+          <span class="window-dot"></span>
+          <span class="window-dot"></span>
+        </div>
+        <div class="brand">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"></path>
+            <path d="M9 13h6"></path>
+            <path d="M12 10v6"></path>
+          </svg>
+          <span>Filely</span>
+          <span class="version-pill" id="app-version">v2.0</span>
+        </div>
+      </div>
+
+      <div class="folder-pill" id="titlebar-folder-pill">
+        <span class="status-dot" id="folder-status-dot"></span>
+        <span id="titlebar-folder">~/Downloads</span>
+      </div>
+
+      <div class="titlebar-right">
+        <span class="last-scan" id="last-scan-label">Not scanned yet</span>
+        <button class="btn-icon" id="btn-theme-toggle" type="button" title="Toggle dark mode" aria-label="Toggle dark mode">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <button class="btn-icon" id="btn-global-refresh" type="button" title="Refresh folder scan" aria-label="Refresh folder scan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <!-- Persistent Navigation Sidebar -->
+      <aside class="sidebar">
+        <nav class="nav" aria-label="Primary">
+          <button class="nav-item active" data-view="overview" type="button">
+            <span class="nav-item-label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+              </svg>
+              <span>Storage Overview</span>
+            </span>
+          </button>
+
+          <button class="nav-item" data-view="scan" type="button">
+            <span class="nav-item-label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                <polyline points="12 11 16 15 12 19"></polyline>
+                <line x1="8" y1="15" x2="16" y2="15"></line>
+              </svg>
+              <span>Scan &amp; Organize</span>
+            </span>
+            <span class="badge badge-primary" id="nav-badge-unsorted">0</span>
+          </button>
+
+          <button class="nav-item" data-view="duplicates" type="button">
+            <span class="nav-item-label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span>Duplicates</span>
+            </span>
+            <span class="badge badge-warning" id="nav-badge-dupes">0</span>
+          </button>
+
+          <button class="nav-item" data-view="history" type="button">
+            <span class="nav-item-label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="1 4 1 10 7 10"></polyline>
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+              </svg>
+              <span>Restore &amp; History</span>
+            </span>
+          </button>
+
+          <button class="nav-item" data-view="settings" type="button">
+            <span class="nav-item-label">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" y1="21" x2="4" y2="14"></line>
+                <line x1="4" y1="10" x2="4" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12" y2="3"></line>
+                <line x1="20" y1="21" x2="20" y2="16"></line>
+                <line x1="20" y1="12" x2="20" y2="3"></line>
+                <line x1="1" y1="14" x2="7" y2="14"></line>
+                <line x1="9" y1="8" x2="15" y2="8"></line>
+                <line x1="17" y1="16" x2="23" y2="16"></line>
+              </svg>
+              <span>Settings &amp; Rules</span>
+            </span>
+          </button>
+        </nav>
+
+        <div class="sidebar-card">
+          <div class="sidebar-card-top">
+            <span class="muted">Target Directory</span>
+            <span class="mono" id="sidebar-total-size" style="color: var(--primary);">0 B</span>
+          </div>
+          <div class="sidebar-card-path" id="sidebar-folder-path">~/Downloads</div>
+          <div class="sidebar-card-meta" id="sidebar-runtime-meta">Python · 8 categories</div>
+          <div class="watcher-pill" id="sidebar-watcher-pill">
+            <span class="status-dot" id="sidebar-watcher-dot" style="background: var(--outline);"></span>
+            <span id="sidebar-watcher-text">Auto-Watch: Off</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="main">
+        <!-- View 1: Storage Overview & Activity -->
+        <section class="view" id="view-overview">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Storage Overview &amp; Activity</h1>
+              <p class="page-subtitle" id="overview-subtitle">Indexing target folder…</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn" id="btn-overview-dupes" type="button">Review 0 Duplicates</button>
+              <button class="btn btn-primary" id="btn-overview-scan" type="button">Scan &amp; Organize (0)</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <article class="card kpi-card">
+              <div class="kpi-header">
+                <span>Total Downloads Size</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"></rect><line x1="6" y1="16" x2="6.01" y2="16"></line><line x1="10" y1="16" x2="10.01" y2="16"></line></svg>
+              </div>
+              <div class="kpi-value-row">
+                <span class="kpi-value" id="kpi-total-size">0 B</span>
+                <span class="kpi-meta" id="kpi-organized-count">0 organized</span>
+              </div>
+              <p class="kpi-note" id="kpi-top-summary">No files indexed yet</p>
+            </article>
+
+            <article class="card kpi-card">
+              <div class="kpi-header">
+                <span>Unsorted Queue</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+              </div>
+              <div class="kpi-value-row">
+                <span class="kpi-value" id="kpi-unsorted-count">0 files</span>
+                <span class="kpi-meta" id="kpi-unsorted-size" style="color: var(--primary);">0 B</span>
+              </div>
+              <p class="kpi-note" id="kpi-unsorted-note">All caught up</p>
+            </article>
+
+            <article class="card kpi-card">
+              <div class="kpi-header">
+                <span>Reclaimable Duplicates</span>
+                <svg class="accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              </div>
+              <div class="kpi-value-row">
+                <span class="kpi-value" id="kpi-dupe-size">0 B</span>
+                <span class="badge badge-warning" id="kpi-dupe-groups">0 groups</span>
+              </div>
+              <p class="kpi-note">Exact SHA-256 hash matches detected</p>
+            </article>
+          </div>
+
+          <section class="card">
+            <div class="section-header">
+              <h2 class="section-title">Storage Breakdown by Category</h2>
+              <span class="mono muted tabular" id="breakdown-total">0 B total</span>
+            </div>
+            <div class="segmented-bar" id="segmented-bar"></div>
+            <div class="category-grid" id="category-tiles"></div>
+          </section>
+
+          <section>
+            <div class="section-header">
+              <h2 class="section-title">Recent Activity</h2>
+              <button class="link-btn" id="btn-view-full-history" type="button">View full history</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>File</th>
+                    <th>Destination</th>
+                    <th>Status</th>
+                    <th class="text-right">Size</th>
+                    <th class="text-right">When</th>
+                  </tr>
+                </thead>
+                <tbody id="overview-activity-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <!-- View 2: Scan & Organize -->
+        <section class="view" id="view-scan" hidden>
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Scan &amp; Organize</h1>
+              <p class="page-subtitle" id="scan-subtitle">Scanning target folder…</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn" id="btn-rescan" type="button">Re-scan Folder</button>
+              <button class="btn btn-primary" id="btn-move-selected" type="button" disabled>Move 0 Selected</button>
+            </div>
+          </div>
+
+          <div class="filter-bar">
+            <div class="pill-row" id="scan-filter-pills"></div>
+            <div class="filter-right">
+              <input class="input" id="scan-search" type="search" placeholder="Search files…" style="width: 190px;">
+              <span class="mono muted tabular" id="scan-selected-size">0 B selected</span>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 38px;"><input type="checkbox" id="scan-select-all" aria-label="Select all visible files"></th>
+                  <th>File Name</th>
+                  <th>Ext</th>
+                  <th>Matched Category</th>
+                  <th>Destination Path</th>
+                  <th>Archive</th>
+                  <th class="text-right">Size</th>
+                </tr>
+              </thead>
+              <tbody id="scan-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- View 3: Duplicates & Cleanup -->
+        <section class="view" id="view-duplicates" hidden>
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Duplicates &amp; Cleanup</h1>
+              <p class="page-subtitle" id="dupes-subtitle">Ready to scan for exact SHA-256 duplicates</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn" id="btn-dupes-rescan" type="button">Scan Duplicates</button>
+              <button class="btn" id="btn-dupes-autoselect" type="button">Auto-Select Copies</button>
+              <button class="btn btn-danger" id="btn-dupes-remove" type="button" disabled>Remove 0 Selected</button>
+            </div>
+          </div>
+
+          <div class="filter-bar">
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+              <input type="checkbox" id="dupes-include-subfolders" checked>
+              <span>Include organized category subfolders</span>
+            </label>
+            <span class="mono muted" id="dupes-mode-hint">Mode: Move to .filely_trash</span>
+          </div>
+
+          <div class="group-stack" id="dupes-container"></div>
+        </section>
+
+        <!-- View 4: Restore & History -->
+        <section class="view" id="view-history" hidden>
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Restore &amp; History</h1>
+              <p class="page-subtitle">Transaction log of moved, restored, and cleaned files with one-click undo</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn" id="btn-history-clear" type="button">Clear Log</button>
+              <button class="btn btn-primary" id="btn-history-undo-last" type="button" disabled>Undo Last Run</button>
+            </div>
+          </div>
+
+          <div class="filter-bar">
+            <div class="pill-row" id="history-filter-pills">
+              <button class="pill active" data-status="all" type="button">All</button>
+              <button class="pill" data-status="moved" type="button">Moved</button>
+              <button class="pill" data-status="restored" type="button">Restored</button>
+              <button class="pill" data-status="trashed" type="button">Trashed</button>
+              <button class="pill" data-status="deleted" type="button">Deleted</button>
+              <button class="pill" data-status="skipped" type="button">Skipped</button>
+              <button class="pill" data-status="error" type="button">Errors</button>
+            </div>
+            <input class="input" id="history-search" type="search" placeholder="Filter by filename…" style="width: 210px;">
+          </div>
+
+          <div class="group-stack" id="history-container"></div>
+        </section>
+
+        <!-- View 5: Settings & Rules -->
+        <section class="view" id="view-settings" hidden>
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Settings &amp; Rules</h1>
+              <p class="page-subtitle">Configure target folder, automation, collision policies, and category rules</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn" id="btn-settings-reset" type="button">Reset Defaults</button>
+              <button class="btn btn-primary" id="btn-settings-save" type="button">Save Configuration</button>
+            </div>
+          </div>
+
+          <div class="settings-grid">
+            <section class="card" style="display: flex; flex-direction: column; gap: 14px;">
+              <h2 class="section-title">Target Folder &amp; Behavior</h2>
+              <div class="field">
+                <label for="setting-target-folder">Downloads Folder Path</label>
+                <div class="input-row">
+                  <input class="input input-mono" id="setting-target-folder" type="text">
+                  <button class="btn" id="btn-browse-folder" type="button">Browse…</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="setting-conflict-policy">Filename Collision Policy</label>
+                <select class="select" id="setting-conflict-policy">
+                  <option value="rename">Append numeric suffix (file (1).ext)</option>
+                  <option value="skip">Skip existing file</option>
+                  <option value="overwrite">Overwrite older file</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="setting-delete-mode">Duplicate Cleanup Mode</label>
+                <select class="select" id="setting-delete-mode">
+                  <option value="trash">Move to .filely_trash (recoverable)</option>
+                  <option value="permanent">Delete permanently</option>
+                </select>
+              </div>
+            </section>
+
+            <section class="card" style="display: flex; flex-direction: column; gap: 14px;">
+              <h2 class="section-title">Automatic Folder Monitoring</h2>
+              <div class="toggle-row">
+                <div>
+                  <div style="font-weight: 600;">Auto-Organize Watcher</div>
+                  <div class="muted" style="font-size: 12px;">Continuously sorts new completed downloads in the background</div>
+                </div>
+                <input id="setting-watch-enabled" type="checkbox" style="width: 18px; height: 18px; cursor: pointer;">
+              </div>
+
+              <div class="field">
+                <label for="setting-watch-interval">Scan Interval (seconds)</label>
+                <input class="input input-mono" id="setting-watch-interval" type="number" min="3" max="300" value="10">
+              </div>
+
+              <div class="muted" id="setting-watch-status" style="font-size: 12px;">Watcher is currently stopped.</div>
+            </section>
+          </div>
+
+          <section class="card" style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="section-header" style="margin-bottom: 0;">
+              <h2 class="section-title">Category Extension Mappings</h2>
+              <div class="input-row">
+                <input class="input" id="new-category-name" type="text" placeholder="New category name" style="width: 180px;">
+                <button class="btn btn-sm" id="btn-add-category" type="button">+ Add Category</button>
+              </div>
+            </div>
+            <div class="rules-list" id="rules-list"></div>
+            <div class="muted" style="font-size: 12px;"><strong>Others</strong> automatically catches any unmatched file extension.</div>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Smart ZIP Inspector Modal -->
+  <div class="modal-backdrop" id="zip-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="zip-modal-title">
+      <div class="modal-header">
+        <h2 class="modal-title" id="zip-modal-title">Archive Contents</h2>
+        <button class="btn-icon" id="zip-modal-close" type="button" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="zip-modal-body"></div>
+      <div class="modal-footer">
+        <button class="btn" id="zip-modal-cancel" type="button">Close</button>
+        <button class="btn btn-primary" id="zip-modal-extract" type="button">Extract Safely</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
